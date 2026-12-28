@@ -259,7 +259,6 @@ Esto garantiza que las pruebas corran de forma reproducible y verificable en cad
 - Landing: `docs/screenshots/01-landing.png`
 - Vista profesor: `docs/screenshots/02-vista-profesor.png`
 - Vista estudiante: `docs/screenshots/03-vista-estudiante.png`
-- Historial OpenCode/Copilot: `docs/screenshots/04-historial-copilot.png`
 - Bitacora agentica (Lab 5 - testing Playwright): `docs/bitacora-agentica-lab5.md`
 
 ## Estado del proyecto
