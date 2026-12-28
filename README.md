@@ -187,17 +187,72 @@ Invoke-RestMethod -Uri http://127.0.0.1:4040/api/tunnels
 
 ## Calidad y pruebas
 
-Ejecutar suite E2E/API/UI:
+El proyecto **sí cuenta con una suite de pruebas automatizadas** implementada con [Playwright](https://playwright.dev/). Se ejecutan tanto de forma **local** como en **CI (GitHub Actions)** en cada `push` a `main`/`master` y en cada Pull Request.
+
+### Resumen
+
+- **Framework:** Playwright (`@playwright/test`) sobre navegador Chromium.
+- **Total de pruebas:** 13 casos distribuidos en 7 archivos `*.spec.ts`.
+- **Tipos:** pruebas de **API** (backend REST) y pruebas de **UI/E2E** (flujo de usuario en el navegador).
+- **Configuración:** [`playwright.config.ts`](playwright.config.ts) — levanta automáticamente el servidor (`:3001`) y el cliente (`:5173`) antes de correr, genera reporte HTML, y captura screenshots/video/trace ante fallos.
+
+### Cobertura por archivo
+
+**Pruebas de API — `tests/api/` (5 casos)**
+
+| Archivo | Casos | Qué valida |
+|---|---|---|
+| `auth.api.spec.ts` | 1 | Validaciones de autenticación y token inválido en `/auth/me`. |
+| `polls.api.spec.ts` | 3 | Endpoints críticos protegidos por auth y rol; ids inválidos y recursos inexistentes; aislamiento (cada profesor solo ve sus encuestas). |
+| `votes.api.spec.ts` | 1 | Permisos, `optionIndex` inválido, encuesta cerrada y voto duplicado. |
+
+**Pruebas de UI / E2E — `tests/ui/` (8 casos)**
+
+| Archivo | Casos | Qué valida |
+|---|---|---|
+| `poll-flow-ui.spec.ts` | 2 | Flujo completo (auth → crear encuesta → votar → cerrar → eliminar) y validación de código inválido profesor/estudiante. |
+| `access-ui.spec.ts` | 3 | Acceso al perfil de GitHub en el header; guardas de rol; bloqueo de acceso sin sesión. |
+| `auth-ui.spec.ts` | 2 | Bloqueo de credenciales inválidas y registro duplicado; validación de campos vacíos en login. |
+| `evidence-screenshots.spec.ts` | 1 | Genera capturas de evidencia (landing, profesor, estudiante). |
+
+Los helpers compartidos viven en `tests/helpers/` (`auth.ts`, `data.ts`).
+
+### Cómo ejecutarlas
+
+Ejecutar toda la suite E2E/API/UI:
 
 ```bash
 bun run test:e2e
 ```
 
-Generar capturas de evidencia:
+Ejecutar en modo visible (con navegador):
+
+```bash
+bun run test:e2e:headed
+```
+
+Ver el reporte HTML del último run:
+
+```bash
+bun run test:e2e:report
+```
+
+Generar solo las capturas de evidencia:
 
 ```bash
 bun run evidence:screenshots
 ```
+
+### Integración continua (GitHub Actions)
+
+La suite se ejecuta automáticamente en la nube mediante el workflow [`.github/workflows/playwright-e2e.yml`](.github/workflows/playwright-e2e.yml). En cada `push` a `main`/`master` y en cada Pull Request, GitHub Actions:
+
+1. Levanta un servicio **MongoDB 7** como base de datos de prueba.
+2. Instala dependencias con Bun e instala Chromium (`playwright install`).
+3. Ejecuta `bun run test:e2e`.
+4. Publica como artefactos el reporte HTML (`playwright-report`) y los resultados (`playwright-test-results`).
+
+Esto garantiza que las pruebas corran de forma reproducible y verificable en cada cambio, no solo en local.
 
 ## Evidencias incluidas
 
